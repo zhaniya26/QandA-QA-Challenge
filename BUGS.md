@@ -35,3 +35,31 @@
 **Ursache:** `StringComparer.OrdinalIgnoreCase` in `backend/QandA.Api/Program.cs`, Zeile 3
 **Test:** `frontend/tests/exact-match.spec.ts`
 
+## BUG-3: Zu lange Fragen und Antworten werden gespeichert
+
+**Anforderung:** Eine Frage und jede einzelne Antwort dürfen höchstens 255 Zeichen lang sein.
+
+**Schritte (Windows, macOS und Linux):**
+1. Backend und Frontend starten und http://127.0.0.1:5173 öffnen
+2. Entwicklertools öffnen und zum Tab „Console“ bzw. „Konsole“ wechseln
+3. Diesen Code einfügen und Enter drücken. Er sendet eine Frage mit 256 Zeichen:
+   ```js
+   fetch('/api/questions', {
+     method: 'POST',
+     headers: { 'Content-Type': 'application/json' },
+     body: JSON.stringify({
+       question: String(Date.now()).padEnd(256, 'x'),
+       answers: ['Penicillin'],
+     }),
+   }).then((response) => console.log(response.status))
+   ```
+4. Die ausgegebene Zahl ansehen
+
+**Erwartet:** Die Anfrage wird abgelehnt (Annahme: `400`)
+**Tatsächlich:** `201 Created`, die Frage wird gespeichert
+
+**Weitere Fälle:** Auch Antworten mit 256 Zeichen werden gespeichert. Die Eingabefelder im Browser begrenzen die Länge ebenfalls nicht.
+
+**Schweregrad:** Mittel, weil die Regel verletzt ist, aber nur bei langen Texten
+**Ursache:** Keine Längenprüfung in `backend/QandA.Api/Program.cs`, kein `maxLength` in `frontend/src/App.tsx`
+**Test:** `frontend/tests/max-length.spec.ts`
