@@ -83,3 +83,19 @@
 **Auswirkung:** Der Fall ist selten, aber die angezeigte Information ist falsch. Im medizinischen Umfeld kann das gefährlich sein.
 
 **Ursache:** `askQuestion` in `frontend/src/App.tsx` verwirft ältere Antworten nicht
+
+## BUG-5: Unverständliche Meldung bei nicht erreichbarem Backend
+
+**Hinweis:** Keine ausdrückliche Kundenanforderung, sondern ein Problem der Bedienbarkeit.
+
+**Schritte:**
+
+1. Das Backend beenden, das Frontend weiterlaufen lassen
+2. Eine beliebige Frage stellen
+
+**Ergebnis:**
+
+- **Erwartet:** Eine verständliche Meldung, z. B. „Anfrage fehlgeschlagen (502)“
+- **Tatsächlich:** „Failed to execute 'json' on 'Response': Unexpected end of JSON input“
+
+**Ursache:** `errorMessage` in `frontend/src/App.tsx` erwartet immer eine JSON-Antwort
