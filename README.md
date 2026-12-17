@@ -77,7 +77,7 @@ Priorisiert habe ich risikobasiert: zuerst die ausdrücklichen Anforderungen, da
 
 **Testebenen**
 
-Validierungsregeln teste ich auf API-Ebene, weil diese Tests schneller und stabiler sind und sich Fehler leichter eingrenzen lassen. Das Verhalten aus Sicht der Benutzer:innen prüfen End-to-End-Tests im Browser. Von den 13 neuen Tests laufen 8 über die Oberfläche und 5 über die API. Verzögerte Antworten und den Backend-Ausfall simuliere ich durch Request-Interception in Playwright, damit die Fehler reproduzierbar sind.
+Validierungsregeln teste ich auf API-Ebene, weil diese Tests schneller und stabiler sind und sich Fehler leichter eingrenzen lassen. Das Verhalten aus Sicht der Benutzer:innen prüfen End-to-End-Tests im Browser. Von den 15 neuen Tests laufen 9 über die Oberfläche und 6 über die API. Verzögerte Antworten und den Backend-Ausfall simuliere ich durch Request-Interception in Playwright, damit die Fehler reproduzierbar sind.
 
 **Testdaten**
 
@@ -89,7 +89,7 @@ Nicht durchgeführt habe ich Last- und Stresstests sowie Cross-Browser-Tests in 
 
 ### Ergebnis
 
-Von 15 Tests sind 8 erfolgreich. 7 schlagen absichtlich fehl, weil sie die gefundenen Fehler zeigen:
+Von 17 Tests sind 10 erfolgreich. 7 schlagen absichtlich fehl, weil sie die gefundenen Fehler zeigen:
 
 | Fehler | Testdatei | Fehlgeschlagene Tests |
 |---|---|---|
@@ -117,3 +117,4 @@ Nur eine Testdatei starten, z. B. für BUG-1: `npx playwright test answer-order`
 
 - Für zu lange Texte nennt die Anforderung keinen Statuscode. Die Tests erwarten `400`, wie bei unvollständigen Anfragen.
 - Der Backend-Pfad in `playwright.config.ts` wurde angepasst, damit die Tests auch unter macOS und Linux starten.
+- Vor dem Testlauf ein separat gestartetes Backend beenden. Der mitgelieferte Test in `questions.spec.ts` speichert immer dieselbe Frage und schlägt sonst beim zweiten Lauf fehl.
