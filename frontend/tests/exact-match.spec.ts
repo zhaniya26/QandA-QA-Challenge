@@ -19,3 +19,16 @@ test('behandelt eine Frage mit anderer Groß-/Kleinschreibung als unbekannt', as
 
   await expect(page.getByRole('listitem')).toHaveText([STANDARDANTWORT])
 })
+
+test('findet eine Frage nicht über einen Teil des Textes oder mit Leerzeichen am Ende', async ({ request }) => {
+  const frage = `Wann ist die Ordination geschlossen? ${Date.now()}`
+  const gespeichert = await request.post('/api/questions', {
+    data: { question: frage, answers: ['Am Wochenende'] },
+  })
+  expect(gespeichert.status()).toBe(201)
+
+  for (const abweichung of [frage.slice(0, -1), `${frage} `]) {
+    const response = await request.get('/api/questions', { params: { question: abweichung } })
+    expect(await response.json()).toEqual({ answers: [STANDARDANTWORT] })
+  }
+})
