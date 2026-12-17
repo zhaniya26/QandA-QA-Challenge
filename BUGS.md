@@ -63,3 +63,23 @@
 **Schweregrad:** Mittel, weil die Regel verletzt ist, aber nur bei langen Texten
 **Ursache:** Keine Längenprüfung in `backend/QandA.Api/Program.cs`, kein `maxLength` in `frontend/src/App.tsx`
 **Test:** `frontend/tests/max-length.spec.ts`
+
+## BUG-4: Verspätete Antwort überschreibt die aktuelle Anzeige
+
+**Anforderung:** Bei einer gespeicherten Frage werden ihre Antworten angezeigt.
+
+**Schritte:** Der Fehler hängt vom Zeitpunkt der Antworten ab. Der Test stellt ihn zuverlässig nach.
+
+1. Frage A (Antwort „Penicillin“) und Frage B (Antwort „Keine“) speichern
+2. Frage A stellen, ihre Antwort wird verzögert
+3. Währenddessen Frage B stellen, „Keine“ erscheint
+4. Warten, bis die Antwort auf Frage A eintrifft
+
+**Ergebnis:**
+
+- **Erwartet:** „Keine“ bleibt sichtbar
+- **Tatsächlich:** „Penicillin“ wird angezeigt, obwohl Frage B im Suchfeld steht
+
+**Auswirkung:** Der Fall ist selten, aber die angezeigte Information ist falsch. Im medizinischen Umfeld kann das gefährlich sein.
+
+**Ursache:** `askQuestion` in `frontend/src/App.tsx` verwirft ältere Antworten nicht
