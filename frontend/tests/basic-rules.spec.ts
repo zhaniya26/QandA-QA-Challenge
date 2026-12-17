@@ -31,3 +31,15 @@ test('zeigt eine Fehlermeldung, wenn die Frage schon gespeichert ist', async ({ 
 
   await expect(page.getByRole('alert')).toHaveText('Diese Frage ist bereits gespeichert.')
 })
+
+test('zeigt 100 Antworten vollständig an', async ({ page, request }) => {
+  const frage = `Welche Leistungen werden angeboten? ${Date.now()}`
+  const antworten = Array.from({ length: 100 }, (_, i) => `Leistung ${String(i + 1).padStart(3, '0')}`)
+  const response = await request.post(API, { data: { question: frage, answers: antworten } })
+  expect(response.status()).toBe(201)
+
+  await page.goto('/')
+  await page.getByLabel('Gesuchte Frage').fill(frage)
+  await page.getByRole('button', { name: 'Antworten anzeigen' }).click()
+  await expect(page.getByRole('listitem')).toHaveText(antworten)
+})
