@@ -1,20 +1,36 @@
 # Gefundene Fehler
 
+| Nr. | Fehler | Schweregrad | Test |
+|---|---|---|---|
+| BUG-1 | Antworten werden alphabetisch sortiert | Hoch | `answer-order.spec.ts` |
+| BUG-2 | Groß- und Kleinschreibung wird ignoriert | Hoch | `exact-match.spec.ts` |
+| BUG-3 | Zu lange Fragen und Antworten werden gespeichert | Mittel | `max-length.spec.ts` |
+| BUG-4 | Verspätete Antwort überschreibt die aktuelle Anzeige | Hoch | `late-response.spec.ts` |
+| BUG-5 | Unverständliche Meldung bei nicht erreichbarem Backend | Niedrig | `error-message.spec.ts` |
+| BUG-6 | Doppelklick beim Speichern zeigt Erfolg und Fehler gleichzeitig | Mittel | `save-question.spec.ts` |
+
+Alle Tests liegen in `frontend/tests`. Für die manuellen Schritte müssen Backend und Frontend laufen (siehe [README.md](README.md)).
+
 ## BUG-1: Antworten werden alphabetisch sortiert
 
 **Anforderung:** Alle Antworten werden in der eingegebenen Reihenfolge angezeigt.
 
 **Schritte:**
+
 1. Frage „Wie läuft ein Arztbesuch ab?“ eingeben
 2. Antworten eingeben: Anmeldung, Untersuchung, Befundbesprechung (je eine Zeile)
 3. Auf „Frage speichern“ klicken
 4. Dieselbe Frage unter „Gesuchte Frage“ eingeben und auf „Antworten anzeigen“ klicken
 
-**Erwartet:** Anmeldung, Untersuchung, Befundbesprechung
-**Tatsächlich:** Anmeldung, Befundbesprechung, Untersuchung
+**Ergebnis:**
+
+- **Erwartet:** Anmeldung, Untersuchung, Befundbesprechung
+- **Tatsächlich:** Anmeldung, Befundbesprechung, Untersuchung
 
 **Schweregrad:** Hoch, weil Abläufe falsch dargestellt werden
-**Ursache:** `OrderBy(a => a)` in `backend/QandA.Api/Program.cs`, Zeile 14
+
+**Ursache:** `OrderBy(a => a)` in `backend/QandA.Api/Program.cs`
+
 **Test:** `frontend/tests/answer-order.spec.ts`
 
 ## BUG-2: Groß- und Kleinschreibung wird ignoriert
@@ -22,17 +38,22 @@
 **Anforderung:** Eine gestellte Frage muss exakt mit einer gespeicherten Frage übereinstimmen.
 
 **Schritte:**
+
 1. Frage „Wann ist die Ordination geöffnet?“ mit der Antwort „Montag bis Freitag“ speichern
 2. Unter „Gesuchte Frage“ eingeben: „wann ist die ordination geöffnet?“
 3. Auf „Antworten anzeigen“ klicken
 
-**Erwartet:** Die Antwort auf die Frage nach dem Leben, dem Universum und dem ganzen Rest ist 42.
-**Tatsächlich:** Montag bis Freitag
+**Ergebnis:**
+
+- **Erwartet:** Die Antwort auf die Frage nach dem Leben, dem Universum und dem ganzen Rest ist 42.
+- **Tatsächlich:** Montag bis Freitag
 
 **Weitere Folge:** Die kleingeschriebene Frage lässt sich nicht zusätzlich speichern (`409`).
 
 **Schweregrad:** Hoch, weil eine ausdrückliche Anforderung verletzt ist
-**Ursache:** `StringComparer.OrdinalIgnoreCase` in `backend/QandA.Api/Program.cs`, Zeile 3
+
+**Ursache:** `StringComparer.OrdinalIgnoreCase` in `backend/QandA.Api/Program.cs`
+
 **Test:** `frontend/tests/exact-match.spec.ts`
 
 ## BUG-3: Zu lange Fragen und Antworten werden gespeichert
@@ -40,7 +61,8 @@
 **Anforderung:** Eine Frage und jede einzelne Antwort dürfen höchstens 255 Zeichen lang sein.
 
 **Schritte (Windows, macOS und Linux):**
-1. Backend und Frontend starten und http://127.0.0.1:5173 öffnen
+
+1. Backend und Frontend starten und http://localhost:5173 öffnen
 2. Entwicklertools öffnen und zum Tab „Console“ bzw. „Konsole“ wechseln
 3. Diesen Code einfügen und Enter drücken. Er sendet eine Frage mit 256 Zeichen:
    ```js
@@ -55,13 +77,17 @@
    ```
 4. Die ausgegebene Zahl ansehen
 
-**Erwartet:** Die Anfrage wird abgelehnt (Annahme: `400`)
-**Tatsächlich:** `201 Created`, die Frage wird gespeichert
+**Ergebnis:**
+
+- **Erwartet:** Die Anfrage wird abgelehnt (Annahme: `400`)
+- **Tatsächlich:** `201 Created`, die Frage wird gespeichert
 
 **Weitere Fälle:** Auch Antworten mit 256 Zeichen werden gespeichert. Die Eingabefelder im Browser begrenzen die Länge ebenfalls nicht.
 
 **Schweregrad:** Mittel, weil die Regel verletzt ist, aber nur bei langen Texten
+
 **Ursache:** Keine Längenprüfung in `backend/QandA.Api/Program.cs`, kein `maxLength` in `frontend/src/App.tsx`
+
 **Test:** `frontend/tests/max-length.spec.ts`
 
 ## BUG-4: Verspätete Antwort überschreibt die aktuelle Anzeige
@@ -82,7 +108,11 @@
 
 **Auswirkung:** Der Fall ist selten, aber die angezeigte Information ist falsch. Im medizinischen Umfeld kann das gefährlich sein.
 
+**Schweregrad:** Hoch, weil eine falsche Information angezeigt wird
+
 **Ursache:** `askQuestion` in `frontend/src/App.tsx` verwirft ältere Antworten nicht
+
+**Test:** `frontend/tests/late-response.spec.ts`
 
 ## BUG-5: Unverständliche Meldung bei nicht erreichbarem Backend
 
@@ -98,7 +128,11 @@
 - **Erwartet:** Eine verständliche Meldung, z. B. „Anfrage fehlgeschlagen (502)“
 - **Tatsächlich:** „Failed to execute 'json' on 'Response': Unexpected end of JSON input“
 
+**Schweregrad:** Niedrig, weil nur die Meldung unverständlich ist
+
 **Ursache:** `errorMessage` in `frontend/src/App.tsx` erwartet immer eine JSON-Antwort
+
+**Test:** `frontend/tests/error-message.spec.ts`
 
 ## BUG-6: Doppelklick beim Speichern zeigt Erfolg und Fehler gleichzeitig
 
@@ -114,4 +148,8 @@
 - **Erwartet:** Nur „Frage gespeichert.“
 - **Tatsächlich:** Zusätzlich erscheint „Diese Frage ist bereits gespeichert.“
 
+**Schweregrad:** Mittel, weil der Fall leicht auftritt, aber keine Daten verloren gehen
+
 **Ursache:** Der Knopf bleibt während des Speicherns aktiv (`frontend/src/App.tsx`)
+
+**Test:** `frontend/tests/save-question.spec.ts`
