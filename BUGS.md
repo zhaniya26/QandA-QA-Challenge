@@ -99,3 +99,19 @@
 - **Tatsächlich:** „Failed to execute 'json' on 'Response': Unexpected end of JSON input“
 
 **Ursache:** `errorMessage` in `frontend/src/App.tsx` erwartet immer eine JSON-Antwort
+
+## BUG-6: Doppelklick beim Speichern zeigt Erfolg und Fehler gleichzeitig
+
+**Hinweis:** Keine ausdrückliche Kundenanforderung, sondern ein Problem der Bedienbarkeit.
+
+**Schritte:**
+
+1. Eine neue Frage mit Antwort eingeben
+2. Auf „Frage speichern“ doppelklicken
+
+**Ergebnis:**
+
+- **Erwartet:** Nur „Frage gespeichert.“
+- **Tatsächlich:** Zusätzlich erscheint „Diese Frage ist bereits gespeichert.“
+
+**Ursache:** Der Knopf bleibt während des Speicherns aktiv (`frontend/src/App.tsx`)
